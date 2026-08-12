@@ -10,13 +10,13 @@ A production-shaped Kubernetes platform that comes up from scratch with a single
 ![Prometheus](https://img.shields.io/badge/observability-Prometheus%20%2B%20Grafana%20%2B%20Loki-E6522C?logo=prometheus&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-Two Rust microservices deployed across **three independent environments** (dev / staging / prod), each its own k3d cluster. Terraform + Terragrunt provision the clusters and install Argo CD; from there, **everything is GitOps** — Argo CD reads a bundled in-cluster Forgejo, so there's no dependency on a GitHub App or PAT. Rollouts are blue-green with automated promotion in dev/staging and a manual gate in prod. Secrets flow through Vault → External Secrets → Kubernetes with least-privilege scoping. A full Prometheus/Grafana/Loki stack and Kyverno/NetworkPolicy/Trivy security layer come up in the same reconcile.
+Two Rust microservices deployed across **three independent environments** (dev / staging / prod), each its own k3d cluster. Terraform + Terragrunt provision the clusters and install Argo CD; from there, Argo CD deploys everything from a bundled in-cluster Forgejo, so there is no dependency on a GitHub App or PAT. Rollouts are blue-green with automated promotion in dev/staging and a manual gate in prod. Secrets flow through Vault → External Secrets → Kubernetes with least-privilege scoping. A full Prometheus/Grafana/Loki stack and Kyverno/NetworkPolicy/Trivy security layer come up in the same reconcile.
 
 ---
 
-## Highlights
+## Features
 
-- **One-command bring-up** — `./scripts/lazy.sh dev` goes from nothing to a fully reconciled cluster; `--tiny` fits ~8 GB of RAM, `all` runs all three envs side by side.
+- **Bring-up** — `./scripts/lazy.sh dev` provisions the cluster and reconciles every application; `--tiny` fits ~8 GB of RAM, `all` runs all three envs side by side.
 - **Self-contained GitOps** — Argo CD *app-of-apps* over a bundled Forgejo. CI never runs `kubectl apply`; Argo CD is the only component that writes to the cluster.
 - **Progressive delivery** — Argo Rollouts blue-green; dev/staging auto-promote, prod pauses at a manual gate. Rollback = revert the bump commit.
 - **Secrets** — Vault (KV) → External Secrets Operator with a per-service, read-scoped token. No plaintext secrets in code or state.
@@ -67,7 +67,7 @@ scripts/creds.sh dev         # every username / password
 
 Watch it converge: `kubectl --context k3d-platform-dev -n argocd get applications -w` (all → Synced/Healthy in ~2–4 min). Tear down: `./scripts/lazy-down.sh dev`.
 
-Prefer no wrapper? `export TF_VAR_vault_token=root && terragrunt run-all apply --terragrunt-working-dir stages/dev`.
+To run without the wrapper: `export TF_VAR_vault_token=root && terragrunt run-all apply --terragrunt-working-dir stages/dev`.
 
 ---
 
