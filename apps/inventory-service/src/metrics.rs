@@ -33,8 +33,6 @@ pub fn render() -> String {
     let mut buf = Vec::new();
     let encoder = TextEncoder::new();
     let families = prometheus::gather();
-    encoder
-        .encode(&families, &mut buf)
-        .expect("encode metrics");
+    encoder.encode(&families, &mut buf).expect("encode metrics");
     String::from_utf8(buf).unwrap_or_default()
 }

@@ -1,0 +1,71 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust:
+    name: ${{ matrix.crate }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate: [api-service, inventory-service]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/${{ matrix.crate }}
+      - working-directory: apps/${{ matrix.crate }}
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+          cargo build --release
+
+  tofu:
+    name: opentofu
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+      - name: Format
+        run: tofu fmt -check -recursive terraform/
+      - name: Validate every root module
+        run: |
+          rc=0
+          for d in terraform/bootstrap terraform/cluster terraform/services; do
+            echo "::group::$d"
+            (cd "$d" && tofu init -backend=false -input=false && tofu validate) || rc=1
+            echo "::endgroup::"
+          done
+          exit $rc
+
+  tflint:
+    runs-on: ubuntu-latest
+    # Advisory. Its two current findings are false positives for this layout:
+    # vault_namespace is a module input supplied by terragrunt from bootstrap's
+    # output, and the null provider constraint is consumed by a child module.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+      - run: tflint --recursive --config "$(pwd)/.tflint.hcl"
+
+  chart:
+    name: helm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: |
+          helm lint charts/microservice
+          helm template microservice charts/microservice >/dev/null

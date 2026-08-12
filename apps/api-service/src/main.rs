@@ -44,10 +44,7 @@ async fn main() {
     // never crash-loops the pod; readiness gates traffic until this succeeds.
     tokio::spawn(init_with_retry(pool.clone(), ready.clone()));
 
-    let app = handlers::router(AppState {
-        db: pool,
-        ready,
-    });
+    let app = handlers::router(AppState { db: pool, ready });
 
     let addr = format!("0.0.0.0:{}", cfg.port);
     let listener = match tokio::net::TcpListener::bind(&addr).await {

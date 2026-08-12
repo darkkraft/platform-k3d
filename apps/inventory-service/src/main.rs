@@ -36,7 +36,10 @@ async fn main() {
         .json()
         .with_max_level(tracing::Level::INFO)
         .init();
-    tracing::info!(version = env!("CARGO_PKG_VERSION"), "starting inventory-service");
+    tracing::info!(
+        version = env!("CARGO_PKG_VERSION"),
+        "starting inventory-service"
+    );
 
     let cfg = match config::Config::from_env() {
         Ok(c) => c,
@@ -63,10 +66,7 @@ async fn main() {
     // succeeds.
     tokio::spawn(init_with_retry(pool.clone(), ready.clone()));
 
-    let state = AppState {
-        pool,
-        ready,
-    };
+    let state = AppState { pool, ready };
 
     let app = Router::new()
         .route("/metrics", get(handlers::metrics))

@@ -161,7 +161,12 @@ async fn create_order(State(st): State<AppState>, body: Bytes) -> Response {
 async fn get_order(State(st): State<AppState>, Path(id): Path<String>) -> Response {
     let id: i32 = match id.parse() {
         Ok(n) if n > 0 => n,
-        _ => return client_error(StatusCode::BAD_REQUEST, "order id must be a positive integer"),
+        _ => {
+            return client_error(
+                StatusCode::BAD_REQUEST,
+                "order id must be a positive integer",
+            )
+        }
     };
     let q = "SELECT id, product_id, quantity, customer_id, status, created_at \
              FROM orders WHERE id = $1";
