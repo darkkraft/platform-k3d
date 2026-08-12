@@ -1,6 +1,6 @@
 # Platform on k3d
 
-**A production-shaped Kubernetes platform that comes up from scratch with a single command — no cloud account, no external Git host, no manual clicks.**
+A production-shaped Kubernetes platform that comes up from scratch with a single command. It needs no cloud account, no external Git host, and no manual steps.
 
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-k3d-326CE5?logo=kubernetes&logoColor=white)
 ![OpenTofu](https://img.shields.io/badge/IaC-OpenTofu%20%2B%20Terragrunt-FFDA18?logo=opentofu&logoColor=black)
@@ -17,11 +17,11 @@ Two Rust microservices deployed across **three independent environments** (dev /
 ## Highlights
 
 - **One-command bring-up** — `./scripts/lazy.sh dev` goes from nothing to a fully reconciled cluster; `--tiny` fits ~8 GB of RAM, `all` runs all three envs side by side.
-- **Real GitOps, self-contained** — Argo CD *app-of-apps* over a bundled Forgejo. CI never `kubectl apply`s; Argo CD is the only thing that touches the cluster.
+- **Self-contained GitOps** — Argo CD *app-of-apps* over a bundled Forgejo. CI never runs `kubectl apply`; Argo CD is the only component that writes to the cluster.
 - **Progressive delivery** — Argo Rollouts blue-green; dev/staging auto-promote, prod pauses at a manual gate. Rollback = revert the bump commit.
-- **Secrets done right** — Vault (KV) → External Secrets Operator with a per-service, read-scoped token. No plaintext secrets in code or state.
-- **Security baked in** — Kyverno policies (Audit in dev, Enforce in staging/prod), default-deny NetworkPolicies, Pod Security Admission, cert-manager local CA, and Trivy image/config scanning surfaced in Grafana.
-- **Observability from the first sync** — kube-prometheus-stack, Loki, Alloy, blackbox probes, RED/USE dashboards, and SLO alerts.
+- **Secrets** — Vault (KV) → External Secrets Operator with a per-service, read-scoped token. No plaintext secrets in code or state.
+- **Security** — Kyverno policies (Audit in dev, Enforce in staging/prod), default-deny NetworkPolicies, Pod Security Admission, cert-manager local CA, and Trivy image/config scanning surfaced in Grafana.
+- **Observability** — kube-prometheus-stack, Loki, Alloy, blackbox probes, RED/USE dashboards, and SLO alerts.
 - **Swappable substrate** — the `k3d-cluster` module can be replaced by an `eks`/`gke` module exposing the same outputs; bootstrap and services are unchanged.
 - **CI/CD + tests** — Forgejo Actions pipelines (clippy, `cargo test`, Trivy, gitleaks, `tofu test`, helm-unittest, kubeconform), all mirrored by `scripts/test.sh` locally.
 
